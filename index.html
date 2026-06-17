@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Healthcare GRC Control Framework Dashboard | Tiffany Jones</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --ink: #172333;
+      --muted: #64748b;
+      --line: #d8e2ed;
+      --soft: #f3f7fb;
+      --blue: #2d6cdf;
+      --teal: #16a085;
+      --green: #2e7d32;
+      --amber: #c98300;
+      --red: #b23b3b;
+      --white: #ffffff;
+      --shadow: 0 16px 40px rgba(23, 50, 77, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--soft);
+    }
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 28px clamp(18px, 4vw, 56px) 24px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .subtitle, .badge-note {
+      margin: 0;
+      color: #c9d8e8;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .badge-note {
+      min-width: 220px;
+      text-align: right;
+      font-weight: 650;
+      color: #bfe3ff;
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px clamp(14px, 3vw, 30px) 34px;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(3, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    input, select, button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0 12px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(45, 108, 223, .16);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 750;
+      color: white;
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card, .kpi, .control-row {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .kpi {
+      min-height: 94px;
+      padding: 16px 14px 12px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6px;
+      background: var(--accent, var(--blue));
+    }
+    .kpi-value {
+      display: block;
+      font-size: 32px;
+      line-height: 1;
+      color: var(--navy);
+      font-weight: 850;
+    }
+    .kpi-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.16;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      padding: 18px;
+      min-height: 260px;
+    }
+    .card h2 {
+      margin: 0 0 16px;
+      color: var(--navy);
+      font-size: 18px;
+      line-height: 1.2;
+    }
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .donut {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--teal) 0deg, var(--teal) var(--effectiveDeg), var(--amber) var(--effectiveDeg), var(--amber) 360deg);
+      position: relative;
+    }
+    .donut::after {
+      content: "";
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: white;
+      position: absolute;
+    }
+    .donut-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: var(--navy);
+      font-weight: 850;
+      font-size: 28px;
+    }
+    .donut-center span {
+      display: block;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .legend, .story-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      display: inline-block;
+      background: var(--swatch);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 32px;
+      gap: 12px;
+      align-items: center;
+      margin: 13px 0;
+      font-size: 14px;
+    }
+    .track {
+      height: 12px;
+      background: #e8eef5;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar {
+      display: block;
+      height: 100%;
+      width: calc(var(--value) * 1%);
+      background: var(--bar-color, var(--blue));
+      border-radius: 999px;
+    }
+    .maturity-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 42px;
+      gap: 14px;
+      align-items: center;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .marker {
+      position: absolute;
+      left: calc(var(--target) * 20%);
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--navy);
+    }
+    .control-section {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .control-list {
+      display: grid;
+      gap: 10px;
+    }
+    .control-row {
+      padding: 14px;
+      cursor: pointer;
+      transition: transform .14s ease, border-color .14s ease;
+    }
+    .control-row:hover, .control-row.active {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+    }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .control-title {
+      margin: 0 0 5px;
+      color: var(--navy);
+      font-size: 15px;
+      line-height: 1.24;
+    }
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #eef4fb;
+      color: #314862;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .pill.high { background: #f8e4e4; color: #8e2c2c; }
+    .pill.medium { background: #fff1d5; color: #8a5b00; }
+    .pill.low { background: #e5f4e8; color: #23652c; }
+    .detail {
+      position: sticky;
+      top: 14px;
+    }
+    .detail h2 {
+      margin-bottom: 8px;
+    }
+    .detail-block {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .detail-block:first-of-type {
+      border-top: 0;
+    }
+    .detail-block h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .detail-block p, .detail-block li {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .detail-block ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .footer-note {
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .empty {
+      padding: 22px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+    @media (max-width: 1020px) {
+      .toolbar, .kpis, .grid, .control-section {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid .card:first-child {
+        grid-column: span 2;
+      }
+      .detail {
+        position: static;
+      }
+    }
+    @media (max-width: 720px) {
+      .topbar-row, .control-head {
+        display: block;
+      }
+      .badge-note {
+        text-align: left;
+        margin-top: 12px;
+      }
+      .toolbar, .kpis, .grid, .control-section {
+        grid-template-columns: 1fr;
+      }
+      .grid .card:first-child {
+        grid-column: auto;
+      }
+      .donut-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <h1>Healthcare GRC Control Framework Dashboard</h1>
+        <p class="subtitle">Portfolio evolution: Excel control matrix to interactive executive dashboard | Tiffany Jones, M.S. Cybersecurity</p>
+      </div>
+      <p class="badge-note">Sanitized portfolio sample<br><span style="font-weight:500">View-only dashboard for LinkedIn Featured</span></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Dashboard filters">
+      <label>Search controls
+        <input id="search" type="search" placeholder="Search control, owner, KPI, risk..." />
+      </label>
+      <label>Framework
+        <select id="frameworkFilter"></select>
+      </label>
+      <label>Risk level
+        <select id="riskFilter"></select>
+      </label>
+      <label>Effectiveness
+        <select id="effectFilter"></select>
+      </label>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Control Effectiveness</h2>
+        <div class="donut-wrap">
+          <div class="donut" id="effectDonut" style="--effectiveDeg: 252deg">
+            <div class="donut-center"><span id="donutTotal">10</span><span>controls</span></div>
+          </div>
+          <ul class="legend" id="effectLegend"></ul>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Residual Risk Profile</h2>
+        <div id="riskBars"></div>
+        <p class="footer-note" id="riskNote"></p>
+      </article>
+      <article class="card">
+        <h2>Framework Coverage</h2>
+        <div id="frameworkBars"></div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Compliance Maturity Gap</h2>
+        <div id="maturityBars"></div>
+        <p class="footer-note">Filled bar = current score; marker = target score.</p>
+      </article>
+      <article class="card">
+        <h2>Findings & Remediation</h2>
+        <div id="findingsList"></div>
+      </article>
+      <article class="card">
+        <h2>Portfolio Story</h2>
+        <ul class="story-list">
+          <li>Connects controls, risks, evidence, compliance obligations, maturity, and findings into one decision layer.</li>
+          <li>Demonstrates GRC analysis, framework mapping, audit evidence design, and executive dashboard communication.</li>
+          <li>Includes privacy, healthcare compliance, cybersecurity, data governance, and AI governance concepts.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="control-section">
+      <div>
+        <h2 style="color: var(--navy); margin: 0 0 12px">Control Explorer</h2>
+        <div class="control-list" id="controlList"></div>
+      </div>
+      <aside class="card detail" id="detailPanel" aria-live="polite"></aside>
+    </section>
+
+    <p class="footer-note">Source: Tiffany_Jones_GRC_Portfolio_Sample.xlsx. Generalized sample; no proprietary or confidential organizational data. This static dashboard is designed for GitHub Pages hosting and LinkedIn Featured linking.</p>
+  </main>
+
+  <script>
+    const DATA = {"metrics": {"controls": 10, "risks": 6, "frameworks": 6, "evidence": 10, "requirements": 6, "findings": 3, "aiUseCases": 3, "averageResidual": 4.3}, "controls": [{"id": "C-001", "name": "Production Monitoring", "category": "Operational", "governanceArea": "Operations Governance", "description": "Monthly production sheets track cases worked, inquiries completed, productivity goals, and quota attainment.", "owner": "Operations Representative", "frequency": "Monthly", "kpi": "Monthly quota attainment %; cases completed", "kri": "Backlog growth %; missed quota trends", "frameworks": ["HITRUST", "NIST 800-53", "SOX"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Automate dashboards", "riskLevel": "Medium", "riskScore": 4, "risks": [{"id": "R-001", "statement": "Failure to monitor production may result in backlogs, delayed processing, and accountability gaps.", "category": "Operational", "residualScore": 4, "riskLevel": "Medium", "owner": "Operations Manager"}], "evidenceCount": 1, "evidence": [{"id": "E-001", "name": "Production reports", "type": "Report / Tracker", "frequency": "Monthly"}], "compliance": [{"id": "COMP-004", "requirement": "Maintain audit evidence for management review and compliance testing", "source": "SOX / Internal Audit", "priority": "Medium", "status": "Active"}]}, {"id": "C-002", "name": "Quality Assurance Review", "category": "Process / Compliance", "governanceArea": "Quality & Compliance Governance", "description": "QA team validates case accuracy, member demographics, documentation completeness, and proper processing before final submission.", "owner": "QA Analyst", "frequency": "Daily / Per Case", "kpi": "QA accuracy %; correction turnaround time", "kri": "Repeat error rate; CMS submission defects", "frameworks": ["HIPAA", "HITRUST", "NIST 800-53", "SOX"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Standardize QA taxonomy", "riskLevel": "Medium", "riskScore": 5, "risks": [{"id": "R-002", "statement": "Incorrect enrollment or case data may be submitted to CMS due to data entry or documentation errors.", "category": "Compliance / Data Integrity", "residualScore": 5, "riskLevel": "Medium", "owner": "QA Lead"}], "evidenceCount": 1, "evidence": [{"id": "E-002", "name": "QA review reports", "type": "Audit / QA Report", "frequency": "Weekly / Monthly"}], "compliance": [{"id": "COMP-003", "requirement": "Maintain accurate and complete case documentation", "source": "CMS / SOX / Internal Policy", "priority": "High", "status": "Active"}, {"id": "COMP-004", "requirement": "Maintain audit evidence for management review and compliance testing", "source": "SOX / Internal Audit", "priority": "Medium", "status": "Active"}]}, {"id": "C-003", "name": "CMS/Enrollment Processing System Validation", "category": "System / Compliance", "governanceArea": "System Integrity Governance", "description": "Validates that CMS/Enrollment Processing System reflects accepted case submissions and accurate enrollment updates.", "owner": "Operations Team", "frequency": "Daily / Per Transaction", "kpi": "Successful reconciliation %", "kri": "Failed or delayed CMS updates", "frameworks": ["CMS"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Exception monitoring", "riskLevel": "Medium", "riskScore": 5, "risks": [{"id": "R-002", "statement": "Incorrect enrollment or case data may be submitted to CMS due to data entry or documentation errors.", "category": "Compliance / Data Integrity", "residualScore": 5, "riskLevel": "Medium", "owner": "QA Lead"}], "evidenceCount": 1, "evidence": [{"id": "E-003", "name": "Enrollment Processing System/CMS reconciliation records", "type": "System Evidence", "frequency": "Daily"}], "compliance": [{"id": "COMP-003", "requirement": "Maintain accurate and complete case documentation", "source": "CMS / SOX / Internal Policy", "priority": "High", "status": "Active"}]}, {"id": "C-004", "name": "Case Management Platform Due-Date Tracking", "category": "Operational / Regulatory", "governanceArea": "Regulatory Governance", "description": "Case Management Platform tracks grievances, appeals, CTMs, due dates, aging, and completion timelines.", "owner": "Grievance & Appeals Team", "frequency": "Daily", "kpi": "On-time closure %; SLA compliance %", "kri": "Overdue cases; aging queue growth", "frameworks": ["CMS", "HITRUST"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Automated aging alerts", "riskLevel": "Medium", "riskScore": 6, "risks": [{"id": "R-003", "statement": "Failure to complete CTMs, grievances, or appeals within required timeframes may create regulatory exposure.", "category": "Regulatory", "residualScore": 6, "riskLevel": "Medium", "owner": "Grievance Supervisor"}], "evidenceCount": 1, "evidence": [{"id": "E-004", "name": "Case Management Platform aging reports", "type": "System Report", "frequency": "Daily"}], "compliance": [{"id": "COMP-002", "requirement": "Process CTMs, grievances, and appeals within required timelines", "source": "CMS Medicare requirements", "priority": "High", "status": "Active"}]}, {"id": "C-005", "name": "CTM Prioritization", "category": "Compliance / Regulatory", "governanceArea": "Regulatory Risk Governance", "description": "CTMs are prioritized before standard grievances because they originate from CMS and carry higher regulatory visibility.", "owner": "Grievance & Appeals Team", "frequency": "Daily", "kpi": "CTM completion within SLA %", "kri": "CMS escalations; repeated CTM themes", "frameworks": ["CMS"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Automated priority scoring", "riskLevel": "Medium", "riskScore": 6, "risks": [{"id": "R-003", "statement": "Failure to complete CTMs, grievances, or appeals within required timeframes may create regulatory exposure.", "category": "Regulatory", "residualScore": 6, "riskLevel": "Medium", "owner": "Grievance Supervisor"}], "evidenceCount": 1, "evidence": [{"id": "E-005", "name": "CTM queue and prioritization logs", "type": "Workflow Evidence", "frequency": "Daily"}], "compliance": [{"id": "COMP-002", "requirement": "Process CTMs, grievances, and appeals within required timelines", "source": "CMS Medicare requirements", "priority": "High", "status": "Active"}]}, {"id": "C-006", "name": "Member Identity Verification", "category": "Privacy / Access", "governanceArea": "Privacy Governance", "description": "Employees verify member name, DOB, MBI, and authorized representative status before discussing PHI or processing requests.", "owner": "Frontline Representative", "frequency": "Per Interaction / Per Case", "kpi": "Verification completion rate", "kri": "Unauthorized disclosure incidents; verification failures", "frameworks": ["HIPAA", "HITRUST", "NIST 800-53"], "effectivenessScore": 3, "effectivenessRating": "Needs Improvement", "improvementAction": "Verification checklist", "riskLevel": "Medium", "riskScore": 4, "risks": [{"id": "R-004", "statement": "Unauthorized disclosure of PHI may occur if identity or authorization is not verified properly.", "category": "Privacy", "residualScore": 4, "riskLevel": "Medium", "owner": "Privacy Officer"}], "evidenceCount": 1, "evidence": [{"id": "E-006", "name": "Identity verification logs/case notes", "type": "Case Evidence", "frequency": "Per Case"}], "compliance": [{"id": "COMP-001", "requirement": "Verify member identity before disclosure", "source": "HIPAA Privacy Rule / Security Rule", "priority": "High", "status": "Active"}, {"id": "COMP-005", "requirement": "Protect PHI confidentiality, integrity, and availability", "source": "HIPAA / HITRUST", "priority": "High", "status": "Active"}, {"id": "COMP-006", "requirement": "Maintain healthcare security control alignment", "source": "HITRUST / NIST 800-53", "priority": "Medium", "status": "Active"}]}, {"id": "C-007", "name": "Restricted PHI Disclosure", "category": "Privacy / Cybersecurity", "governanceArea": "Privacy & Security Governance", "description": "PHI is shared only with authorized individuals based on minimum necessary requirements and internal privacy policies.", "owner": "Operations Representative", "frequency": "Per Interaction", "kpi": "Authorized disclosure compliance %", "kri": "Privacy complaints; PHI disclosure incidents", "frameworks": ["HIPAA", "HITRUST"], "effectivenessScore": 3, "effectivenessRating": "Needs Improvement", "improvementAction": "Privacy decision tree", "riskLevel": "Medium", "riskScore": 4, "risks": [{"id": "R-004", "statement": "Unauthorized disclosure of PHI may occur if identity or authorization is not verified properly.", "category": "Privacy", "residualScore": 4, "riskLevel": "Medium", "owner": "Privacy Officer"}], "evidenceCount": 1, "evidence": [{"id": "E-007", "name": "Authorization records/disclosure notes", "type": "Privacy Evidence", "frequency": "Per Case"}], "compliance": [{"id": "COMP-001", "requirement": "Verify member identity before disclosure", "source": "HIPAA Privacy Rule / Security Rule", "priority": "High", "status": "Active"}, {"id": "COMP-005", "requirement": "Protect PHI confidentiality, integrity, and availability", "source": "HIPAA / HITRUST", "priority": "High", "status": "Active"}]}, {"id": "C-008", "name": "Supervisor Oversight", "category": "Governance", "governanceArea": "Governance & Oversight", "description": "Supervisors monitor productivity, QA findings, timeliness, escalations, and performance trends.", "owner": "Supervisor", "frequency": "Monthly / Ongoing", "kpi": "Review completion rate; coaching closure rate", "kri": "Repeat errors; unresolved escalations", "frameworks": ["SOX"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Trend dashboard", "riskLevel": "Low", "riskScore": 0, "risks": [], "evidenceCount": 1, "evidence": [{"id": "E-008", "name": "Supervisor review/coaching records", "type": "Management Review", "frequency": "Monthly"}], "compliance": [{"id": "COMP-004", "requirement": "Maintain audit evidence for management review and compliance testing", "source": "SOX / Internal Audit", "priority": "Medium", "status": "Active"}]}, {"id": "C-009", "name": "Documentation Governance", "category": "Administrative", "governanceArea": "Policy & Documentation Governance", "description": "SOPs, Enterprise Document Management System procedures, templates, and work instructions are maintained for consistent operational execution.", "owner": "Documentation Owner", "frequency": "Quarterly / As Needed", "kpi": "SOP review completion %", "kri": "Outdated procedure count; process variance", "frameworks": ["SOX"], "effectivenessScore": 3, "effectivenessRating": "Needs Improvement", "improvementAction": "Owner certification workflow", "riskLevel": "Medium", "riskScore": 4, "risks": [{"id": "R-005", "statement": "Outdated or inconsistent procedures may lead to process variation, rework, and audit findings.", "category": "Compliance / Operational", "residualScore": 4, "riskLevel": "Medium", "owner": "Documentation Owner"}], "evidenceCount": 1, "evidence": [{"id": "E-009", "name": "SOP version history", "type": "Documentation Evidence", "frequency": "Quarterly"}], "compliance": []}, {"id": "C-010", "name": "Security Awareness & Training", "category": "Cybersecurity / Compliance", "governanceArea": "Workforce Security Governance", "description": "Employees complete required HIPAA, privacy, compliance, and cybersecurity training.", "owner": "Training Team", "frequency": "Annual / New Hire", "kpi": "Training completion %", "kri": "Past-due training; phishing failures; policy violations", "frameworks": ["HIPAA", "HITRUST", "NIST 800-53"], "effectivenessScore": 4, "effectivenessRating": "Effective", "improvementAction": "Scenario-based training", "riskLevel": "Low", "riskScore": 3, "risks": [{"id": "R-006", "statement": "Incomplete workforce training may increase human-error, phishing, privacy, or compliance risks.", "category": "Cybersecurity / Compliance", "residualScore": 3, "riskLevel": "Low", "owner": "Training / Security Office"}], "evidenceCount": 1, "evidence": [{"id": "E-010", "name": "Training completion reports", "type": "Training Evidence", "frequency": "Annual"}], "compliance": [{"id": "COMP-005", "requirement": "Protect PHI confidentiality, integrity, and availability", "source": "HIPAA / HITRUST", "priority": "High", "status": "Active"}, {"id": "COMP-006", "requirement": "Maintain healthcare security control alignment", "source": "HITRUST / NIST 800-53", "priority": "Medium", "status": "Active"}]}], "frameworkItems": {"NIST 800-53": 8, "HITRUST": 6, "HIPAA": 4, "SOX": 4, "CMS": 3, "NIST AI RMF": 3}, "maturity": [{"domain": "HIPAA", "current": 4, "target": 5, "notes": "Strong privacy controls; improve evidence consistency and scenario-based training."}, {"domain": "CMS", "current": 4, "target": 5, "notes": "Strong timeliness controls; improve predictive workload and escalation monitoring."}, {"domain": "HITRUST", "current": 3, "target": 5, "notes": "Framework alignment exists; expand cybersecurity control mapping and maturity evidence."}, {"domain": "NIST 800-53", "current": 3, "target": 5, "notes": "Core mappings exist; add more detailed control implementation and testing records."}, {"domain": "SOX", "current": 3, "target": 4, "notes": "Internal oversight exists; strengthen audit evidence and management review documentation."}], "findings": [{"id": "F-001", "complianceId": "COMP-001", "description": "Verification documentation inconsistent in sample review", "severity": "Medium", "status": "Open", "owner": "Privacy Office", "plan": "Reinforce verification checklist and coaching", "target": "30 days"}, {"id": "F-002", "complianceId": "COMP-002", "description": "Aging report shows workload pressure on CTM completion", "severity": "High", "status": "Monitoring", "owner": "Operations Manager", "plan": "Review staffing and escalation thresholds", "target": "60 days"}, {"id": "F-003", "complianceId": "COMP-004", "description": "Evidence location not standardized across all teams", "severity": "Medium", "status": "Open", "owner": "Compliance / Documentation Owner", "plan": "Create central evidence repository index", "target": "45 days"}], "ai": [{"id": "AI-001", "useCase": "Procedure drafting or summarization", "risk": "Hallucinated guidance; outdated policy language", "sensitivity": "Internal", "review": "Required", "level": "Medium", "guardrail": "Use approved sources and human review before publication"}, {"id": "AI-002", "useCase": "Case summarization support", "risk": "PHI exposure; inaccurate summary", "sensitivity": "PHI", "review": "Required", "level": "High", "guardrail": "Do not use unauthorized AI tools with PHI; require approved environment"}, {"id": "AI-003", "useCase": "KPI/KRI trend analysis", "risk": "Incorrect interpretation of operational metrics", "sensitivity": "Internal", "review": "Required", "level": "Medium", "guardrail": "Validate AI outputs against source reports"}], "dataGovernance": [{"id": "D-001", "type": "PHI", "classification": "Confidential / Restricted", "owner": "Operations / Privacy", "riskLevel": "High", "encryption": "Yes", "notes": "Member verification and minimum necessary controls required"}, {"id": "D-002", "type": "Enrollment Data", "classification": "Confidential", "owner": "Operations", "riskLevel": "High", "encryption": "Yes", "notes": "Accuracy and reconciliation are critical"}, {"id": "D-003", "type": "Production Metrics", "classification": "Internal", "owner": "Operations", "riskLevel": "Medium", "encryption": "No / Internal", "notes": "Useful for productivity and oversight, less sensitive than PHI"}, {"id": "D-004", "type": "QA Findings", "classification": "Confidential / Internal", "owner": "QA / Compliance", "riskLevel": "Medium", "encryption": "Yes", "notes": "May contain PHI or performance-related data"}]};
+
+    const state = {
+      search: "",
+      framework: "All",
+      risk: "All",
+      effect: "All",
+      selectedId: DATA.controls[0]?.id || ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const unique = (arr) => [...new Set(arr.filter(Boolean))].sort();
+    const riskOrder = { High: 0, Medium: 1, Low: 2 };
+    const riskColors = { High: "var(--red)", Medium: "var(--amber)", Low: "var(--green)" };
+
+    function optionHtml(values) {
+      return values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function initFilters() {
+      $("frameworkFilter").innerHTML = optionHtml(["All", ...unique(DATA.controls.flatMap(c => c.frameworks))]);
+      $("riskFilter").innerHTML = optionHtml(["All", "High", "Medium", "Low"]);
+      $("effectFilter").innerHTML = optionHtml(["All", ...unique(DATA.controls.map(c => c.effectivenessRating))]);
+      $("search").addEventListener("input", event => { state.search = event.target.value.toLowerCase(); render(); });
+      $("frameworkFilter").addEventListener("change", event => { state.framework = event.target.value; render(); });
+      $("riskFilter").addEventListener("change", event => { state.risk = event.target.value; render(); });
+      $("effectFilter").addEventListener("change", event => { state.effect = event.target.value; render(); });
+    }
+
+    function filteredControls() {
+      return DATA.controls.filter(control => {
+        const haystack = [
+          control.id, control.name, control.category, control.governanceArea, control.description,
+          control.owner, control.kpi, control.kri, control.effectivenessRating, control.improvementAction,
+          ...control.frameworks, ...control.risks.map(r => r.statement)
+        ].join(" ").toLowerCase();
+        return (!state.search || haystack.includes(state.search))
+          && (state.framework === "All" || control.frameworks.includes(state.framework))
+          && (state.risk === "All" || control.riskLevel === state.risk)
+          && (state.effect === "All" || control.effectivenessRating === state.effect);
+      });
+    }
+
+    function countsBy(items, key) {
+      return items.reduce((acc, item) => {
+        acc[item[key]] = (acc[item[key]] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function renderKpis(controls) {
+      const linkedRisks = new Set(controls.flatMap(c => c.risks.map(r => r.id)));
+      const linkedFrameworks = new Set(controls.flatMap(c => c.frameworks));
+      const evidence = controls.reduce((sum, c) => sum + c.evidenceCount, 0);
+      const compliance = new Set(controls.flatMap(c => c.compliance.map(item => item.id)));
+      const values = [
+        [controls.length, "controls in current view", "--blue"],
+        [linkedRisks.size, "linked risks", "--amber"],
+        [linkedFrameworks.size, "frameworks represented", "--teal"],
+        [evidence, "audit evidence items", "--green"],
+        [compliance.size, "compliance requirements", "--blue"],
+        [DATA.metrics.aiUseCases, "AI governance use cases", "--amber"]
+      ];
+      $("kpis").innerHTML = values.map(([value, label, color]) => `
+        <div class="kpi" style="--accent: var(${color})">
+          <span class="kpi-value">${value}</span>
+          <span class="kpi-label">${escapeHtml(label)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderEffectiveness(controls) {
+      const counts = countsBy(controls, "effectivenessRating");
+      const effective = counts["Effective"] || 0;
+      const total = controls.length || 1;
+      $("effectDonut").style.setProperty("--effectiveDeg", `${Math.round(effective / total * 360)}deg`);
+      $("donutTotal").textContent = controls.length;
+      const items = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      $("effectLegend").innerHTML = items.map(([label, count]) => `
+        <li><span class="swatch" style="--swatch:${label === "Effective" ? "var(--teal)" : "var(--amber)"}"></span>${escapeHtml(label)}: ${count}</li>
+      `).join("") || `<li>No controls match the filters.</li>`;
+    }
+
+    function renderBars(containerId, items, maxValue, colorFn) {
+      $(containerId).innerHTML = items.map(([label, value]) => `
+        <div class="bar-row">
+          <span>${escapeHtml(label)}</span>
+          <span class="track"><span class="bar" style="--value:${maxValue ? value / maxValue * 100 : 0}; --bar-color:${colorFn(label)}"></span></span>
+          <strong>${value}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderRisk(controls) {
+      const counts = countsBy(controls, "riskLevel");
+      const items = ["Low", "Medium", "High"].map(level => [level, counts[level] || 0]);
+      renderBars("riskBars", items, Math.max(...items.map(i => i[1]), 1), label => riskColors[label]);
+      const scores = controls.map(c => c.riskScore).filter(Boolean);
+      const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "0.0";
+      $("riskNote").textContent = `Average residual score in current view: ${avg}. Use the filters to isolate framework, risk, or effectiveness themes.`;
+    }
+
+    function renderFrameworks(controls) {
+      const counts = {};
+      for (const control of controls) {
+        for (const framework of control.frameworks) counts[framework] = (counts[framework] || 0) + 1;
+      }
+      const items = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      renderBars("frameworkBars", items, Math.max(...items.map(i => i[1]), 1), (label) => label.includes("NIST") ? "var(--blue)" : label === "HITRUST" ? "var(--teal)" : label === "HIPAA" ? "var(--green)" : "var(--amber)");
+    }
+
+    function renderMaturity() {
+      $("maturityBars").innerHTML = DATA.maturity.map(item => `
+        <div class="maturity-row" title="${escapeHtml(item.notes)}">
+          <span>${escapeHtml(item.domain)}</span>
+          <span class="track"><span class="bar" style="--value:${item.current * 20}; --bar-color:var(--teal)"></span><span class="marker" style="--target:${item.target}"></span></span>
+          <strong>${item.current}/${item.target}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderFindings() {
+      $("findingsList").innerHTML = DATA.findings.map(finding => `
+        <div class="detail-block">
+          <h3>${escapeHtml(finding.id)} - ${escapeHtml(finding.severity)} - ${escapeHtml(finding.status)}</h3>
+          <p>${escapeHtml(finding.description)}</p>
+          <p><strong>Plan:</strong> ${escapeHtml(finding.plan)} (${escapeHtml(finding.target)})</p>
+        </div>
+      `).join("");
+    }
+
+    function renderControls(controls) {
+      if (!controls.length) {
+        $("controlList").innerHTML = `<div class="empty">No controls match the current filters.</div>`;
+        $("detailPanel").innerHTML = `<h2>No control selected</h2><p class="meta">Adjust the filters to show matching controls.</p>`;
+        return;
+      }
+      if (!controls.some(c => c.id === state.selectedId)) state.selectedId = controls[0].id;
+      $("controlList").innerHTML = controls.map(control => `
+        <article class="control-row ${control.id === state.selectedId ? "active" : ""}" data-id="${escapeHtml(control.id)}" tabindex="0">
+          <div class="control-head">
+            <div>
+              <h3 class="control-title">${escapeHtml(control.id)} - ${escapeHtml(control.name)}</h3>
+              <p class="meta">${escapeHtml(control.governanceArea)} | Owner: ${escapeHtml(control.owner)} | Frequency: ${escapeHtml(control.frequency)}</p>
+            </div>
+            <span class="pill ${control.riskLevel.toLowerCase()}">${escapeHtml(control.riskLevel)} risk</span>
+          </div>
+          <div class="pill-row">
+            <span class="pill">${escapeHtml(control.effectivenessRating)}</span>
+            <span class="pill">${control.evidenceCount} evidence item${control.evidenceCount === 1 ? "" : "s"}</span>
+            ${control.frameworks.map(f => `<span class="pill">${escapeHtml(f)}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+      document.querySelectorAll(".control-row").forEach(row => {
+        row.addEventListener("click", () => { state.selectedId = row.dataset.id; render(); });
+        row.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); state.selectedId = row.dataset.id; render(); }
+        });
+      });
+      renderDetail(controls.find(c => c.id === state.selectedId) || controls[0]);
+    }
+
+    function renderDetail(control) {
+      $("detailPanel").innerHTML = `
+        <h2>${escapeHtml(control.id)} - ${escapeHtml(control.name)}</h2>
+        <p class="meta">${escapeHtml(control.category)} | ${escapeHtml(control.governanceArea)}</p>
+        <div class="detail-block">
+          <h3>Control Description</h3>
+          <p>${escapeHtml(control.description)}</p>
+        </div>
+        <div class="detail-block">
+          <h3>KPI / KRI</h3>
+          <p><strong>KPI:</strong> ${escapeHtml(control.kpi || "Not specified")}</p>
+          <p><strong>KRI:</strong> ${escapeHtml(control.kri || "Not specified")}</p>
+        </div>
+        <div class="detail-block">
+          <h3>Risk Context</h3>
+          ${control.risks.length ? `<ul>${control.risks.map(r => `<li><strong>${escapeHtml(r.id)} (${escapeHtml(r.riskLevel)}):</strong> ${escapeHtml(r.statement)}</li>`).join("")}</ul>` : "<p>No linked risk statement.</p>"}
+        </div>
+        <div class="detail-block">
+          <h3>Evidence</h3>
+          ${control.evidence.length ? `<ul>${control.evidence.map(e => `<li>${escapeHtml(e.id)} - ${escapeHtml(e.name)} (${escapeHtml(e.frequency)})</li>`).join("")}</ul>` : "<p>No linked evidence.</p>"}
+        </div>
+        <div class="detail-block">
+          <h3>Improvement Action</h3>
+          <p>${escapeHtml(control.improvementAction || "No action listed.")}</p>
+        </div>
+      `;
+    }
+
+    function render() {
+      const controls = filteredControls();
+      renderKpis(controls);
+      renderEffectiveness(controls);
+      renderRisk(controls);
+      renderFrameworks(controls);
+      renderMaturity();
+      renderFindings();
+      renderControls(controls);
+    }
+
+    initFilters();
+    render();
+  </script>
+</body>
+</html>
